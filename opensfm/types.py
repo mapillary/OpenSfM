@@ -164,9 +164,11 @@ class Reconstruction:
         for camera in rig_instance.rig_cameras.values():
             if camera.id not in self.rig_cameras:
                 self.map.create_rig_camera(camera)
-        in_any_instance = any(
-            (set(rig_instance.shots) & set(ri.shots))
-            for ri in self.rig_instances.values()
+        # An instance without shots cannot share one: skip a scan of every
+        # instance, which made adding n instances quadratic.
+        shots = set(rig_instance.shots)
+        in_any_instance = bool(shots) and any(
+            (shots & set(ri.shots)) for ri in self.rig_instances.values()
         )
         if in_any_instance:
             raise RuntimeError("Shots already exist in another instance")

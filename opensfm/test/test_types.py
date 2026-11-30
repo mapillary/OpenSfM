@@ -3,6 +3,7 @@ import sys
 
 import cv2
 import numpy as np
+import pytest
 from numpy.typing import NDArray
 from opensfm import pygeometry, pymap, types
 from scipy.stats import special_ortho_group
@@ -326,3 +327,22 @@ def test_return_shot_from_local_reconstruction() -> None:
     shot = _return_shot()
     assert shot.id == "shot1"
     assert shot.camera.id == "camera1"
+
+
+def test_add_rig_instance_refuses_a_shot_of_another_instance() -> None:
+    rec = types.Reconstruction()
+    camera = pygeometry.Camera.create_spherical()
+    camera.id = "camera"
+    rec.add_camera(camera)
+    rec.create_shot("shot", "camera", pygeometry.Pose())
+
+    # empty instances never clash
+    for i in range(3):
+        rec.add_rig_instance(pymap.RigInstance(f"empty{i}"))
+    assert len(rec.rig_instances) == 4
+
+    other = types.Reconstruction()
+    other.add_camera(camera)
+    other.create_shot("shot", "camera", pygeometry.Pose())
+    with pytest.raises(RuntimeError, match="already exist in another instance"):
+        rec.add_rig_instance(other.rig_instances["shot"])
