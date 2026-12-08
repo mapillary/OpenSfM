@@ -70,12 +70,14 @@ def import_video_with_gpx(
     image_files = []
     for p in key_points:
         dt = (p[0] - video_start_time).total_seconds()
+        # pyrefly: ignore [unsupported-operation]
         if dt > 0:
             CAP_PROP_POS_MSEC = (
                 cv2.CAP_PROP_POS_MSEC
                 if context.OPENCV3
                 else cv2.cv.CV_CAP_PROP_POS_MSEC
             )
+            # pyrefly: ignore [unsupported-operation]
             cap.set(CAP_PROP_POS_MSEC, int(dt * 1000))
             ret, frame = cap.read()
             if ret:

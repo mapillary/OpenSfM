@@ -119,8 +119,10 @@ def export_bundler(
             bundle_file_path, "bundle_r" + str(j).zfill(3) + ".out"
         )
         with io.open_wt(bundle_file) as fout:
+            # pyrefly: ignore [string-as-iterable]
             fout.writelines("\n".join(lines) + "\n")
 
         list_file = os.path.join(list_file_path, "list_r" + str(j).zfill(3) + ".out")
         with io.open_wt(list_file) as fout:
+            # pyrefly: ignore [string-as-iterable]
             fout.writelines("\n".join(map(str, image_list)))
